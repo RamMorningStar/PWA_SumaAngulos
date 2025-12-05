@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica - Ángulos: Suma</title>
+
+    <style>
+        /* Variables y Estilo para Primaria */
+        :root {
+            --primario: #f1c40f; /* Amarillo Cálido */
+            --secundario: #e67e22; /* Naranja Juguetón */
+            --terciario: #3498db; /* Azul Cielo */
+            --fondo: #ecf0f1;
+            --texto: #2c3e50;
+            --bordes: #bdc3c7;
+            --radio-input: 12px;
+        }
+
+        body {
+            font-family: "Comic Sans MS", "Chalkboard SE", sans-serif;
+            background: var(--fondo);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .card {
+            background: white;
+            max-width: 650px;
+            width: 100%;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border: 4px solid var(--primario);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--texto);
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            text-align: center;
+            color: #555;
+            margin-top: 0;
+            font-size: 1.1rem;
+        }
+
+        /* Controles y Botones */
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            color: white;
+            border-radius: var(--radio-input);
+            cursor: pointer;
+            transition: 0.25s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .btn-recto { background: var(--terciario); }
+        .btn-llano { background: var(--secundario); }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        /* Input de Rango (Slider) */
+        .range-container {
+            margin-top: 30px;
+            text-align: center;
+        }
+        #sliderAngulo {
+            width: 80%;
+            height: 10px;
+            -webkit-appearance: none;
+            background: var(--primario);
+            outline: none;
+            border-radius: 5px;
+            margin-top: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        #sliderAngulo::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: var(--texto);
+            cursor: pointer;
+        }
+        
+        /* Feedback y Resultado */
+        .resultado {
+            margin-top: 25px;
+            padding: 15px;
+            border-left: 5px solid var(--terciario);
+            background: #eef4ff;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            text-align: center;
+            font-weight: bold;
+            min-height: 40px;
+        }
+
+        /* ======== CANVAS ======== */
+        canvas {
+            margin-top: 25px;
+            width: 100%;
+            height: auto;
+            background: #fff;
+            border: 2px dashed var(--bordes);
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .current-value {
+            font-size: 1.5rem;
+            color: var(--secundario);
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+<div class="card">
+    <a href="index.html" title="Volver al inicio" style="text-decoration: none; color: var(--texto);">
+        <svg xmlns="http://www.w3.org/2000/svg"
+        width="28"
+        height="28" 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke="currentColor" 
+        stroke-width="3" 
+        stroke-linecap="round" 
+        stroke-linejoin="round" 
+        class="icon icon-tabler icons-tabler-outline icon-tabler-arrow-narrow-left">
+            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+            <path d="M5 12l14 0" />
+            <path d="M5 12l4 4" />
+            <path d="M5 12l4 -4" />
+        </svg>
+    </a>
+    <h2>¡A Mover el Ángulo!</h2>
+    <p>Selecciona si quieres un ángulo recto (90°) o llano (180°), y mueve el deslizador para ver la resta.</p>
+    
+    <div class="controls">
+        <button class="btn-recto" onclick="app.cambiarModo('recto')">Modo Recto (90°)</button>
+        <button class="btn-llano" onclick="app.cambiarModo('llano')">Modo Llano (180°)</button>
+    </div>
+
+    <div class="range-container">
+        <span class="current-value" id="anguloActual">0°</span>
+        <input type="range" id="sliderAngulo" min="1" max="89" value="45">
+    </div>
+
+    <div class="resultado" id="resultado">
+        Selecciona un modo para empezar.
+    </div>
+
+    <canvas id="lienzo" width="600" height="300"></canvas>
+</div>
+
+<script>
+class VisualizadorCanvas {
+    constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        // Usar un tamaño de dibujo fijo para mantener la proporción
+        this.width = this.canvas.width;
+        this.height = this.canvas.height;
+        this.originX = this.width / 2;
+        this.originY = this.height - 30; 
+        this.radio = 120;
+    }
+
+    limpiar() {
+        this.ctx.clearRect(0, 0, this.width, this.height);
+    }
+
+    dibujarBase(esLlano) {
+        this.ctx.beginPath();
+        this.ctx.lineWidth = 5;
+        this.ctx.strokeStyle = "#444";
+        this.ctx.lineCap = "round";
+
+        if (esLlano) {
+            // Línea recta completa (180 grados)
+            this.ctx.moveTo(this.originX - this.radio - 50, this.originY);
+            this.ctx.lineTo(this.originX + this.radio + 50, this.originY);
+        } else {
+            // Forma de L (90 grados)
+            this.ctx.moveTo(this.originX, this.originY - this.radio - 50); // Vertical
+            this.ctx.lineTo(this.originX, this.originY); // Centro
+            this.ctx.lineTo(this.originX + this.radio + 50, this.originY); // Horizontal
+        }
+        this.ctx.stroke();
+    }
+
+    dibujarAngulos(anguloA, anguloB, esLlano) {
+        // --- Ángulo A (el que mueve el usuario) ---
+        const radianesA = (anguloA * Math.PI) / 180;
+        const xFinalA = this.originX + this.radio * Math.cos(-radianesA);
+        const yFinalA = this.originY + this.radio * Math.sin(-radianesA);
+
+        // Rayo del ángulo A
+        this.ctx.beginPath();
+        this.ctx.strokeStyle = "#e74c3c"; // Rojo para el ángulo de entrada
+        this.ctx.lineWidth = 5;
+        this.ctx.moveTo(this.originX, this.originY);
+        this.ctx.lineTo(xFinalA, yFinalA);
+        this.ctx.stroke();
+
+        // Arco del ángulo A
+        this.ctx.beginPath();
+        this.ctx.fillStyle = "rgba(52, 152, 219, 0.5)"; // Azul primario
+        this.ctx.moveTo(this.originX, this.originY);
+        this.ctx.arc(this.originX, this.originY, this.radio * 0.4, 0, -radianesA, true);
+        this.ctx.closePath();
+        this.ctx.fill();
+        
+        // Etiqueta de ángulo A
+        this.ctx.fillStyle = "#e74c3c";
+        this.ctx.font = "bold 24px 'Comic Sans MS', sans-serif";
+        this.ctx.textAlign = "center";
+        
+        // Posición de la etiqueta A
+        const textRadiusA = this.radio * 0.55;
+        const textX = this.originX + textRadiusA * Math.cos(-radianesA / 2);
+        const textY = this.originY + textRadiusA * Math.sin(-radianesA / 2) + 8; // Ajuste vertical
+        this.ctx.fillText(anguloA + "°", textX, textY);
+
+        // --- Ángulo B (el que se calcula) ---
+        let anguloTotal = esLlano ? 180 : 90;
+        let startRadianesB, endRadianesB;
+        let colorB = "rgba(230, 126, 34, 0.5)"; // Naranja secundario
+
+        if (esLlano) {
+            // El ángulo B comienza donde termina A, hasta la línea recta (180°)
+            startRadianesB = -radianesA;
+            endRadianesB = Math.PI; // -180 grados en el sistema de coordenadas
+            
+            // Dibujar el rayo final de B (coincide con la base)
+            this.ctx.beginPath();
+            this.ctx.strokeStyle = "#444";
+            this.ctx.lineWidth = 5;
+            this.ctx.moveTo(this.originX, this.originY);
+            this.ctx.lineTo(this.originX - this.radio, this.originY);
+            this.ctx.stroke();
+
+        } else {
+            // El ángulo B comienza donde termina A, hasta la línea vertical (90°)
+            startRadianesB = -radianesA;
+            endRadianesB = -Math.PI / 2; // -90 grados
+            
+            // Dibujar el rayo final de B (coincide con la base)
+            this.ctx.beginPath();
+            this.ctx.strokeStyle = "#444";
+            this.ctx.lineWidth = 5;
+            this.ctx.moveTo(this.originX, this.originY);
+            this.ctx.lineTo(this.originX, this.originY - this.radio);
+            this.ctx.stroke();
+        }
+
+        // Arco del ángulo B
+        this.ctx.beginPath();
+        this.ctx.fillStyle = colorB;
+        this.ctx.moveTo(this.originX, this.originY);
+        this.ctx.arc(this.originX, this.originY, this.radio * 0.4, startRadianesB, endRadianesB, true);
+        this.ctx.closePath();
+        this.ctx.fill();
+
+        // Etiqueta de ángulo B
+        this.ctx.fillStyle = "#e67e22";
+        this.ctx.font = "bold 24px 'Comic Sans MS', sans-serif";
+        
+        // Calcular la posición de la etiqueta B
+        const anguloCentroB = (anguloA + (anguloB / 2));
+        const radianesCentroB = (anguloCentroB * Math.PI) / 180;
+        const textRadiusB = this.radio * 0.55;
+
+        // Invertimos el ángulo para la posición Y
+        const textXB = this.originX + textRadiusB * Math.cos(-radianesCentroB);
+        const textYB = this.originY + textRadiusB * Math.sin(-radianesCentroB) + 8;
+        
+        this.ctx.fillText(anguloB + "°", textXB, textYB);
+        
+        // Marcar el ángulo recto si es el modo 90°
+        if (!esLlano) {
+            this.ctx.strokeStyle = "#333";
+            this.ctx.lineWidth = 2;
+            this.ctx.strokeRect(this.originX + 10, this.originY - 10, -20, 20);
+        }
+    }
+}
+
+// Controlador Principal
+const app = {
+    canvas: new VisualizadorCanvas('lienzo'),
+    slider: document.getElementById('sliderAngulo'),
+    anguloDisplay: document.getElementById('anguloActual'),
+    divRes: document.getElementById('resultado'),
+    modo: 'recto', // Por defecto, empieza en Ángulo Recto (90°)
+    total: 90,
+
+    init: function() {
+        this.slider.addEventListener('input', this.actualizar.bind(this));
+        this.cambiarModo('recto'); // Inicia la configuración
+    },
+    
+    cambiarModo: function(nuevoModo) {
+        this.modo = nuevoModo;
+        
+        if (nuevoModo === 'recto') {
+            this.total = 90;
+            this.slider.max = 89;
+            this.divRes.style.borderLeftColor = "#3498db";
+        } else {
+            this.total = 180;
+            this.slider.max = 179;
+            this.divRes.style.borderLeftColor = "#e67e22";
+        }
+
+        // Asegurar que el valor del slider sea válido para el nuevo máximo
+        if (parseFloat(this.slider.value) >= this.total) {
+            this.slider.value = 45; // Resetear a un valor seguro
+        }
+        
+        this.actualizar();
+    },
+
+    actualizar: function() {
+        const anguloA = parseFloat(this.slider.value);
+        const anguloB = this.total - anguloA;
+        const esLlano = (this.total === 180);
+
+        this.anguloDisplay.textContent = anguloA + '°';
+
+        this.divRes.innerHTML = 
+            `**${this.total}°** (Total) - **${anguloA}°** (Conocido) = **${anguloB}°** (Secreto)`;
+            
+        this.canvas.limpiar();
+        this.canvas.dibujarBase(esLlano);
+        this.canvas.dibujarAngulos(anguloA, anguloB, esLlano);
+    }
+};
+
+// INICIALIZACIÓN
+document.addEventListener('DOMContentLoaded', () => {
+    app.init();
+});
+
+</script>
+
+</body>
+</html>

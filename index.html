@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f1c40f"> <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+    <title>Suma de Ángulos - Aventura Matemática</title>
+
+    <style>
+        /* PALETA Y VARIABLES (Estilo para Niños) */
+        :root {
+            --primario: #f1c40f; /* Amarillo Cálido */
+            --secundario: #e67e22; /* Naranja Juguetón */
+            --terciario: #3498db; /* Azul Cielo */
+            --fondo: #ecf0f1; /* Gris Claro para el fondo */
+            --texto: #2c3e50; /* Azul Oscuro */
+            --borde: #bdc3c7; /* Gris Borde */
+            --sombra-card: 0 10px 30px rgba(0,0,0,0.1);
+            --radius: 25px;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Comic Sans MS", "Chalkboard SE", sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, var(--primario), var(--secundario));
+            padding: 3rem 1rem 2rem;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 3.2rem;
+            font-weight: 800;
+            text-shadow: 2px 2px var(--texto);
+        }
+        header p {
+            font-size: 1.2rem;
+            margin-top: 0.5rem;
+            opacity: 0.95;
+        }
+        #fact-text {
+            font-size: 1.1em;
+            color: var(--texto);
+            background: white;
+            padding: 5px 15px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* CONTENEDOR */
+        main {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 0 20px;
+            flex-grow: 1;
+        }
+
+        /* TARJETAS DE TEORÍA */
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--sombra-card);
+            margin-bottom: 30px;
+            transition: transform 0.3s ease;
+            border: 4px solid var(--borde);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .recto { border-color: var(--terciario); }
+        .llano { border-color: var(--secundario); }
+
+        h2 {
+            margin-top: 0;
+            color: var(--texto);
+            font-size: 2rem;
+            text-align: center;
+            border-bottom: 2px dashed var(--borde);
+            padding-bottom: 10px;
+        }
+
+        .formula {
+            background: #ffeaa7; /* Fondo suave para fórmulas */
+            padding: 8px 15px;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            display: block;
+            text-align: center;
+            font-size: 1.3rem;
+            color: var(--secundario);
+            margin: 15px 0;
+            border: 1px dashed var(--secundario);
+        }
+
+        /* ACTIVIDADES */
+        .section-title {
+            text-align: center;
+            margin: 50px 0 20px;
+            font-size: 1.8rem;
+            color: var(--texto);
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .nav-card {
+            display: block;
+            text-decoration: none;
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 30px 20px;
+            text-align: center;
+            border: 5px solid transparent;
+            transition: all 0.3s ease;
+            box-shadow: var(--sombra-card);
+        }
+
+        .nav-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .practice-link { border-color: var(--terciario); }
+        .practice-link .icon { color: var(--terciario); }
+        .practice-link:hover { background: #eaf4fb; }
+
+        .quiz-link { border-color: var(--primario); }
+        .quiz-link .icon { color: var(--primario); }
+        .quiz-link:hover { background: #fffde7; }
+
+        .icon {
+            font-size: 4rem; /* Iconos más grandes */
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .btn-label {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--texto);
+        }
+
+        .nav-card span:last-child {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 700px) {
+            .nav-grid { grid-template-columns: 1fr; }
+            header h1 { font-size: 2.5rem; }
+            main { padding: 0 15px; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.85rem;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>➕ Suma de Ángulos 📐</h1>
+    <p>¡Aprende a encontrar el ángulo perdido!</p>
+    <p id="fact-text">Cargando un dato divertido...</p>
+</header>
+
+<main>
+
+    <article class="card recto">
+        <h2>⏹️ Ángulo Recto (Suman 90°)</h2>
+        <p>Cuando dos ángulos se juntan y forman una esquina perfecta, como la de un libro o una ventana, su suma es de **90 grados**.</p>
+        <p>Fórmula: <span class="formula">Ángulo 1 + Ángulo 2 = 90°</span></p>
+        <p>Para encontrar el ángulo secreto, solo tienes que **restar**:</p>
+        <p><span class="formula">90° - Ángulo Conocido = Ángulo Secreto</span></p>
+    </article>
+    
+
+[Image of two adjacent angles forming a 90 degree angle]
+
+
+    <article class="card llano">
+        <h2>↔️ Ángulo Llano (Suman 180°)</h2>
+        <p>Cuando dos ángulos se juntan y forman una línea completamente recta, como un horizonte o una regla, su suma es de **180 grados**.</p>
+        <p>Fórmula: <span class="formula">Ángulo 1 + Ángulo 2 = 180°</span></p>
+        <p>Para encontrar el ángulo secreto, también tienes que **restar**:</p>
+        <p><span class="formula">180° - Ángulo Conocido = Ángulo Secreto</span></p>
+    </article>
+    
+
+[Image of two adjacent angles forming a straight line (180 degree angle)]
+
+
+    <h3 class="section-title">¡Es hora de practicar!</h3>
+
+    <div class="nav-grid">
+        <a href="practica.html" class="nav-card practice-link">
+            <span class="icon">💻</span>
+            <span class="btn-label">Simulador Visual</span>
+            <span>Mueve la línea y mira la resta.</span>
+        </a>
+
+        <a href="evaluacion.html" class="nav-card quiz-link">
+            <span class="icon">🏆</span>
+            <span class="btn-label">Reto de Preguntas</span>
+            <span>¡Pon a prueba lo que aprendiste!</span>
+        </a>
+    </div>
+
+</main>
+
+<footer>
+    <p>Aventura Matemática - PWA para Primaria - © 2025</p>
+</footer>
+<script>
+    // Se mantiene la lógica del Service Worker y la función mixedFact para el dato curioso,
+    // solo se elimina la parte de Conceptos Extra del HTML.
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('service-worker.js');
+    }
+
+    async function mixedFact() {
+        const factText = document.getElementById("fact-text");
+        
+        const localFacts = [
+            "La palabra 'geometría' significa 'medida de la tierra'.",
+            "Un ángulo recto es como la esquina de una hoja de papel.",
+            "Un ángulo llano es como una regla acostada.",
+            "Hay 360 grados en un círculo completo.",
+            "El ángulo de 90° se llama Ángulo Recto.",
+            "El ángulo de 180° se llama Ángulo Llano.",
+            "La abeja usa hexágonos en sus panales para ahorrar espacio.",
+            "La suma de los ángulos de un triángulo es 180°.",
+            "Los ángulos agudos son 'pequeños' (menos de 90°).",
+            "Los ángulos obtusos son 'grandes' (más de 90°)."
+        ];
+        
+        const mostrarDatoLocal = () => {
+            const randomLocal = localFacts[Math.floor(Math.random() * localFacts.length)];
+            factText.textContent = randomLocal;
+        };
+
+        try {
+            if (Math.random() < 0.5) {
+                mostrarDatoLocal();
+                return;
+            }
+
+            const responseFact = await fetch("https://uselessfacts.jsph.pl/api/v2/facts/random");
+            if (!responseFact.ok) throw new Error("Error en API de Datos");
+            const dataFact = await responseFact.json();
+            const textoIngles = dataFact.text;
+
+            const urlTraducir = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(textoIngles)}&langpair=en|es`;
+            const responseTrans = await fetch(urlTraducir);
+            if (!responseTrans.ok) throw new Error("Error en API de Traducción");
+            
+            const dataTrans = await responseTrans.json();
+            
+            if(dataTrans.responseData && dataTrans.responseData.translatedText) {
+                factText.textContent = dataTrans.responseData.translatedText;
+            } else {
+                throw new Error("Traducción vacía");
+            }
+
+        } catch (error) {
+            console.warn("Fallo en proceso remoto, usando fallback:", error);
+            mostrarDatoLocal();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', (event) => {
+        mixedFact();
+    });
+
+</script>
+</body>
+</html>

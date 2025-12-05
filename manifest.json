@@ -1,0 +1,22 @@
+{
+    "name": "Suma de Ángulos para Primaria",
+    "short_name": "Suma Ángulos",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#f1c40f",
+    "description": "Aplicación educativa sobre la suma de ángulos (90° y 180°) para estudiantes de primaria.",
+    "icons": [
+        {
+            "src": "icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}

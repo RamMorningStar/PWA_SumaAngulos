@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reto de Ángulos</title>
+
+    <style>
+        /* PALETA Y VARIABLES (Estilo para Niños) */
+        :root {
+            --primario: #f1c40f; /* Amarillo Cálido */
+            --exito: #2ecc71; /* Verde */
+            --error: #e74c3c; /* Rojo */
+            --fondo: #ecf0f1;
+            --texto: #2c3e50;
+            --gris: #95a5a6;
+            --borde: #bdc3c7;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: var(--fondo);
+            font-family: "Comic Sans MS", "Chalkboard SE", sans-serif;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* TARJETA PRINCIPAL */
+        .card {
+            background: white;
+            width: 100%;
+            max-width: 550px;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            animation: fadeIn 0.4s ease;
+            border: 5px solid var(--primario);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--texto);
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        /* ESTADÍSTICAS */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1rem;
+            color: var(--gris);
+            padding: 8px 0;
+            border-bottom: 2px dashed var(--borde);
+            margin-bottom: 15px;
+        }
+
+        /* CAJA DE PREGUNTA */
+        .question-box {
+            margin-top: 20px;
+            padding: 30px;
+            background: #fffbe6; /* Fondo suave */
+            border-left: 8px solid var(--primario);
+            border-radius: 15px;
+            text-align: center;
+            transition: 0.3s;
+            animation: fadeIn 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .question-text {
+            font-size: 1.6rem;
+            color: var(--texto);
+            font-weight: 800;
+        }
+
+        /* INPUT + BOTONES */
+        .input-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            width: 120px;
+            padding: 15px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 3px solid var(--borde);
+            border-radius: 12px;
+            outline: none;
+            transition: 0.25s;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        input:focus {
+            border-color: var(--primario);
+            background: #fff;
+        }
+
+        /* BOTONES */
+        button {
+            padding: 15px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: 0.25s;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .btn-submit { background: var(--exito); }
+        .btn-next { background: var(--terciario); display: none; }
+
+        button:hover {
+            opacity: 0.92;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        /* FEEDBACK */
+        .feedback {
+            margin-top: 20px;
+            font-weight: bold;
+            text-align: center;
+            min-height: 30px;
+            font-size: 1.3rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .correct { color: var(--exito); }
+        .incorrect { color: var(--error); }
+
+        /* ANIMACIÓN GENERAL */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <a href="index.html" title="Volver al inicio" style="text-decoration: none; color: var(--texto);">
+        <svg xmlns="http://www.w3.org/2000/svg"
+        width="28"
+        height="28" 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke="currentColor" 
+        stroke-width="3" 
+        stroke-linecap="round" 
+        stroke-linejoin="round" 
+        class="icon icon-tabler icons-tabler-outline icon-tabler-arrow-narrow-left">
+            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+            <path d="M5 12l14 0" />
+            <path d="M5 12l4 4" />
+            <path d="M5 12l4 -4" />
+        </svg>
+    </a>
+    <h1>Reto de Suma de Ángulos</h1>
+    
+    <div class="stats">
+        <span id="progreso">Pregunta 1 de 10</span>
+        <span id="puntaje">Puntaje: 0</span>
+    </div>
+
+    <div class="question-box">
+        <p class="question-text" id="enunciado">Cargando pregunta...</p>
+    </div>
+
+    <div class="input-group">
+        <input type="number" id="respuestaUsuario" placeholder="?" autocomplete="off">
+        <button class="btn-submit" id="btnResponder" onclick="examen.verificar()">Responder</button>
+        <button class="btn-next" id="btnSiguiente" onclick="examen.siguiente()">Siguiente →</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+</div>
+
+<script>
+/**
+ * LÓGICA DE NEGOCIO PARA ESTUDIANTES DE PRIMARIA
+ * Encuentra el ángulo "secreto" (el que falta para 90° o 180°)
+ */
+
+// 1. CLASE PADRE
+class Pregunta {
+    constructor(totalGrados, maxAngulo) {
+        this.total = totalGrados;
+        // Generar aleatorio entre 1 y maxAngulo (ej. 89 para 90°, 179 para 180°)
+        const aleatorio = Math.floor(Math.random() * maxAngulo) + 1; 
+        this.anguloConocido = aleatorio;
+        this.texto = "";
+        this.respuestaCorrecta = 0;
+        this.calcularRespuesta();
+    }
+
+    // El cálculo siempre es una resta
+    calcularRespuesta() {
+        this.respuestaCorrecta = this.total - this.anguloConocido;
+    }
+
+    esCorrecta(inputUsuario) {
+        return parseInt(inputUsuario) === this.respuestaCorrecta;
+    }
+}
+
+// 2. CLASE HIJA: Ángulo Recto (Suma 90°)
+class PreguntaRecta extends Pregunta {
+    constructor() {
+        super(90, 89);
+        this.texto = `En un ángulo recto (90°), si un ángulo mide **${this.anguloConocido}°**, ¿cuánto mide el ángulo secreto?`;
+    }
+}
+
+// 3. CLASE HIJA: Ángulo Llano (Suma 180°)
+class PreguntaLlano extends Pregunta {
+    constructor() {
+        super(180, 179);
+        this.texto = `En un ángulo llano (180°), si un ángulo mide **${this.anguloConocido}°**, ¿cuánto mide el ángulo secreto?`;
+    }
+}
+
+// 4. CLASE GESTORA (Controlador del Examen)
+class Evaluacion {
+    constructor(cantidadPreguntas) {
+        this.totalPreguntas = cantidadPreguntas;
+        this.preguntaActual = 0;
+        this.aciertos = 0;
+        this.preguntaActivaObj = null;
+        this.mejorPuntaje = localStorage.getItem('mejor_puntaje') || 0;
+        
+        // Elementos UI
+        this.uiEnunciado = document.getElementById('enunciado');
+        this.uiFeedback = document.getElementById('feedback');
+        this.uiInput = document.getElementById('respuestaUsuario');
+        this.uiBtnResponder = document.getElementById('btnResponder');
+        this.uiBtnSiguiente = document.getElementById('btnSiguiente');
+        this.uiProgreso = document.getElementById('progreso');
+        this.uiPuntaje = document.getElementById('puntaje');
+    }
+
+    iniciar() {
+        this.preguntaActual = 0;
+        this.aciertos = 0;
+        this.generarNuevaPregunta();
+        this.actualizarUI();
+    }
+
+    generarNuevaPregunta() {
+        // Decide el tipo de pregunta
+        const tipo = Math.random() > 0.5 ? 'recto' : 'llano';
+        
+        if (tipo === 'recto') {
+            this.preguntaActivaObj = new PreguntaRecta();
+        } else {
+            this.preguntaActivaObj = new PreguntaLlano();
+        }
+
+        // Mostrar en pantalla
+        this.uiEnunciado.innerHTML = this.preguntaActivaObj.texto;
+        this.uiInput.value = '';
+        this.uiInput.focus();
+        this.resetBotones();
+    }
+
+    verificar() {
+        const input = this.uiInput.value;
+        if (input === '') return;
+
+        const esCorrecto = this.preguntaActivaObj.esCorrecta(input);
+        
+        if (esCorrecto) {
+            this.aciertos++;
+            this.uiFeedback.innerHTML = `<span class='correct'>¡Súper bien! La respuesta es ${this.preguntaActivaObj.respuestaCorrecta}°</span>`;
+        } else {
+            this.uiFeedback.innerHTML = `<span class='incorrect'>¡Ups! La respuesta correcta era **${this.preguntaActivaObj.respuestaCorrecta}°**</span>`;
+            if (navigator.vibrate) {
+            navigator.vibrate(500);
+            }
+        }
+
+        // Bloquear input y mostrar botón siguiente
+        this.uiInput.disabled = true;
+        this.uiBtnResponder.style.display = 'none';
+        this.uiBtnSiguiente.style.display = 'inline-block';
+        this.actualizarUI();
+    }
+
+    siguiente() {
+        this.preguntaActual++;
+        if (this.preguntaActual < this.totalPreguntas) {
+            this.generarNuevaPregunta();
+        } else {
+            this.finalizar();
+        }
+    }
+
+    finalizar() {
+        this.uiEnunciado.innerHTML = `¡Reto Terminado! <br> Conseguiste **${this.aciertos} de ${this.totalPreguntas}** puntos.`;
+        this.uiInput.style.display = 'none';
+        this.uiBtnResponder.style.display = 'none';
+        this.uiBtnSiguiente.style.display = 'none';
+        this.uiFeedback.textContent = "";
+        
+        // Opción de reiniciar
+        const btnReiniciar = document.createElement('button');
+        btnReiniciar.textContent = "Volver a jugar";
+        btnReiniciar.className = "btn-submit";
+        btnReiniciar.onclick = () => location.reload();
+        document.querySelector('.input-group').appendChild(btnReiniciar);
+
+        // Guardar mejor puntaje localmente
+        if (this.aciertos > this.mejorPuntaje) {
+            this.mejorPuntaje = this.aciertos;
+            localStorage.setItem('mejor_puntaje', this.mejorPuntaje);
+            alert("¡Nuevo Récord de Puntos!");
+        }
+
+        // Notificación de escritorio
+        if (Notification.permission === "granted") {
+            new Notification("¡Reto Completado!", {
+                body: `Tu puntaje final fue: ${this.aciertos} aciertos.`,
+                icon: 'icons/icon-192.png'
+            });
+        }
+    }
+
+    resetBotones() {
+        this.uiInput.disabled = false;
+        this.uiBtnResponder.style.display = 'inline-block';
+        this.uiBtnSiguiente.style.display = 'none';
+        this.uiFeedback.textContent = "";
+    }
+
+    actualizarUI() {
+        this.uiPuntaje.textContent = `Puntaje: ${this.aciertos} (Mejor: ${this.mejorPuntaje})`;
+        this.uiProgreso.textContent = `Pregunta ${this.preguntaActual + 1} de ${this.totalPreguntas}`;
+    }
+}
+
+// INICIALIZACIÓN
+if ("Notification" in window) {
+    Notification.requestPermission();
+}
+
+const examen = new Evaluacion(10); // Examen de 10 preguntas
+examen.iniciar();
+
+</script>
+
+</body>
+</html>
